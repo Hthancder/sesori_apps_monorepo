@@ -36,6 +36,14 @@ jobs:
       - name: Check staged native configuration
         run: python3 -m unittest tool/test_prepare_personal_ios.py -v
 
+      - name: Generate shared UI localization
+        working-directory: client/module_app_ui
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter gen-l10n
+          git diff --binary -- lib/src/l10n > "$RUNNER_TEMP/personal-generated-localization.patch"
+
       - name: Check needs-attention sheet
         working-directory: client/module_app_ui
         shell: bash
@@ -51,11 +59,36 @@ jobs:
           dart test test/cubits/attention_inbox/attention_inbox_cubit_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-inbox-tests.log"
 
       - name: Check formatting
-        run: bash tool/dart_format.sh --check client/app
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! bash tool/dart_format.sh --check client/app client/module_app_ui client/module_core; then
+            bash tool/dart_format.sh client/app client/module_app_ui client/module_core
+            git diff --binary > "$RUNNER_TEMP/personal-format-fixes.patch"
+            exit 1
+          fi
 
-      - name: Analyze mobile shell
+      - name: Analyze affected modules and downstream shells
+        shell: bash
+        run: |
+          set -euo pipefail
+          for module in module_core module_app_ui app desktop; do
+            (cd "client/$module" && dart analyze --fatal-infos) 2>&1 | tee "$RUNNER_TEMP/personal-analyze-$module.log"
+          done
+
+      - name: Check ordinary Home and session navigation
         working-directory: client/app
-        run: flutter analyze
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter test test/features/home test/core/routing/adaptive_session_route_matrix_test.dart test/core/routing/personal_attention_inbox_route_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-home-normal-tests.log"
+
+      - name: Check Personal Home inbox and session navigation
+        working-directory: client/app
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter test --dart-define=SESORI_PERSONAL_BUILD=true test/core/routing/personal_attention_inbox_route_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-home-inbox-tests.log"
 
       - name: Check startup suppression and normal-build behavior
         working-directory: client/app
@@ -121,6 +154,11 @@ jobs:
           path: |
             ${{ runner.temp }}/personal-inbox-ui-tests.log
             ${{ runner.temp }}/personal-inbox-tests.log
+            ${{ runner.temp }}/personal-analyze-*.log
+            ${{ runner.temp }}/personal-home-normal-tests.log
+            ${{ runner.temp }}/personal-home-inbox-tests.log
+            ${{ runner.temp }}/personal-generated-localization.patch
+            ${{ runner.temp }}/personal-format-fixes.patch
             ${{ runner.temp }}/personal-startup-tests.log
             ${{ runner.temp }}/personal-defined-tests.log
             ${{ runner.temp }}/personal-ios-build.log

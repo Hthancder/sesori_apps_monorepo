@@ -10,6 +10,7 @@ import "../../platform/external_link_opener.dart";
 import "../../widgets/catalog_scan_row.dart";
 import "../../widgets/computer_menu.dart";
 import "../../widgets/settings_gear_button.dart";
+import "../attention_inbox/attention_inbox.dart";
 import "../project_list/project_path_labels.dart";
 import "../project_picker/project_picker.dart";
 import "../pull_request_watches/pull_request_watches_button.dart";
@@ -50,6 +51,9 @@ final class const SessionsHomePage({
 
   /// Opens the session watching a pull request picked in the list.
   required final OpenPullRequestWatchSession onOpenPullRequestSession,
+
+  /// A surface's opt-in inbox. Null keeps the ordinary Home unchanged.
+  required final HomeAction? onOpenAttentionInbox,
 
   /// Opens a watched pull request on GitHub.
   required final ExternalLinkOpener openExternalLink,
@@ -217,6 +221,8 @@ class const SessionsHomeView({
       ),
       banner: _bannerFor(context: context, state: projects, page: page),
       actions: [
+        if (page.onOpenAttentionInbox case final open?)
+          AttentionInboxButton(onPressed: () => open(context: context)),
         // In the wide sidebar footer's order: pull requests, computer, Settings.
         PullRequestWatchesButton(
           size: PregoButtonsIconGlassSize.lg,

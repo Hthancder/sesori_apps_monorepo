@@ -32,6 +32,20 @@ acceptance remain separate from successful cloud compilation.
   absence of upstream Firebase registration and provisioning profile, and ZIP
   integrity before upload. Artifact availability alone does not prove login,
   device startup, network silence or UI quality.
+- Personal Home offers a fixed-size needs-attention button. Its count does not
+  insert cards into, resize, or move the session list. Ordinary builds do not
+  construct or show the inbox.
+- The separate inbox sheet discovers waiting sessions from bridge activity,
+  including sessions outside Home's loaded page, and verifies actual pending
+  questions and permissions. It labels the session, project and blocker type;
+  it only opens the existing session screen, never answers or grants permission.
+- Child requests retain their owning IDs while opening their displayed root.
+  Responses on another device refresh the inbox through existing streams, not
+  polling. Refreshing rows cannot open; disconnect or a computer change revokes
+  navigation, and a previous computer's in-flight result cannot repopulate it.
+- Read failure is not all-clear. A partially unavailable inbox shows the count
+  of sessions that could not be checked and offers retry. Offline explains the
+  need to reconnect rather than displaying a successful empty state.
 
 ## Coverage
 
@@ -43,6 +57,17 @@ acceptance remain separate from successful cloud compilation.
 | L4 | Client end to end, iOS: relaunch with saved preferences, logout/login, offline recovery and account changes; confirm no unexpected prompts or unsupported push registration. |
 | L5 | No additional coverage. |
 
+Inbox coverage: seven focused pure-Dart cases protect discovery, request
+ownership, freshness and failure states. Shared widget tests cover the fixed
+opener, sheet labels, navigation eligibility, offline and partial failure. The
+mobile real-router fixture covers Personal-only exposure, off-page discovery,
+Home -> sheet -> displayed-root detail, and invalidation while the sheet is
+open. Run ordinary Home/navigation regression tests separately from the Personal
+compile-time fixture. These tests are not GPU, gesture-feel, live bridge, or
+device acceptance evidence: on a signed iPhone build verify sheet entry/exit,
+list scroll-position stability, question/permission handling, reconnect and
+computer switching with real supported harnesses before claiming those paths.
+
 ## Maintenance sources
 
 - `.github/workflows/sesori-personal-ios.yml`
@@ -52,3 +77,6 @@ acceptance remain separate from successful cloud compilation.
 - `client/app/test/core/di/firebase_dependency_registration_test.dart`
 - `client/app/test/core/platform/singular_attribution_client_test.dart`
 - `client/app/test/features/login/login_provider_buttons_test.dart`
+- `client/module_core/test/cubits/attention_inbox/attention_inbox_cubit_test.dart`
+- `client/module_app_ui/test/features/attention_inbox/attention_inbox_test.dart`
+- `client/app/test/core/routing/personal_attention_inbox_route_test.dart`

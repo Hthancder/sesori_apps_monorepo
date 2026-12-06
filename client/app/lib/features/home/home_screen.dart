@@ -8,24 +8,54 @@ import "package:sesori_dart_core/sesori_dart_core.dart";
 import "../../core/di/injection.dart";
 import "../../core/external_link.dart";
 import "../../core/routing/app_router.dart";
+import "../../core/sesori_personal_build.dart";
 import "onboarding/bridge_onboarding.dart";
 
 /// The phone's home: the session list across projects, with CLI install and
 /// share guidance and relay reconnection while the computer is not connected.
 class const HomeScreen({super.key}) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => _HomeView(
-    presentation: SessionsHomePage(
-      onOpenSettings: ({required context}) => context.pushRoute(const AppRoute.settings()),
-      connectionBannerBuilder: ({required context}) => ConnectionBanner.maybeFor(context),
-      onSwitchComputer: switchComputer,
-      onManageComputers: manageComputers,
-      onOpenPullRequestSession: openPullRequestWatchSession(context: context),
-      openExternalLink: openExternalLink,
-    ),
-    onNewSession: ({required context, required projectId, required projectName, required entry}) =>
-        context.pushRoute(AppRoute.newSession(projectId: projectId, projectName: projectName, entry: entry)),
-  );
+  Widget build(BuildContext context) {
+    final home = _HomeView(
+      presentation: SessionsHomePage(
+        onOpenSettings: ({required context}) => context.pushRoute(const AppRoute.settings()),
+        connectionBannerBuilder: ({required context}) => ConnectionBanner.maybeFor(context),
+        onSwitchComputer: switchComputer,
+        onManageComputers: manageComputers,
+        onOpenPullRequestSession: openPullRequestWatchSession(context: context),
+        onOpenAttentionInbox: sesoriPersonalBuild
+            ? ({required context}) => unawaited(
+                showAttentionInboxSheet(
+                  context: context,
+                  onOpenSession: ({required session, required projectName}) => context.goRoute(
+                    AppRoute.sessionDetail(
+                      projectId: session.projectID,
+                      projectName: projectName,
+                      sessionId: session.id,
+                      sessionTitle: session.title,
+                      readOnly: false,
+                      fromLaunch: false,
+                    ),
+                  ),
+                ),
+              )
+            : null,
+        openExternalLink: openExternalLink,
+      ),
+      onNewSession: ({required context, required projectId, required projectName, required entry}) =>
+          context.pushRoute(AppRoute.newSession(projectId: projectId, projectName: projectName, entry: entry)),
+    );
+    if (!sesoriPersonalBuild) return home;
+    return BlocProvider(
+      create: (context) => AttentionInboxCubit(
+        sessionRepository: getIt<SessionRepository>(),
+        projectInventory: context.read<ProjectInventoryService>(),
+        sseEventTracker: getIt<SseEventTracker>(),
+        connectionService: context.read<ConnectionService>(),
+      ),
+      child: home,
+    );
+  }
 }
 
 /// Opens the session watching a pull request picked in the list.
