@@ -36,6 +36,13 @@ jobs:
       - name: Check staged native configuration
         run: python3 -m unittest tool/test_prepare_personal_ios.py -v
 
+      - name: Check needs-attention inbox
+        working-directory: client/module_core
+        shell: bash
+        run: |
+          set -euo pipefail
+          dart test test/cubits/attention_inbox/attention_inbox_cubit_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-inbox-tests.log"
+
       - name: Check formatting
         run: bash tool/dart_format.sh --check client/app
 
@@ -105,6 +112,7 @@ jobs:
         with:
           name: sesori-personal-checks-${{ github.run_id }}
           path: |
+            ${{ runner.temp }}/personal-inbox-tests.log
             ${{ runner.temp }}/personal-startup-tests.log
             ${{ runner.temp }}/personal-defined-tests.log
             ${{ runner.temp }}/personal-ios-build.log
