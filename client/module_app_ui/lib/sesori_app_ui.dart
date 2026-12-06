@@ -5,6 +5,7 @@ export "src/extensions/appearance_mode_x.dart";
 export "src/extensions/build_context_x.dart";
 export "src/extensions/login_failed_reason_x.dart";
 export "src/extensions/remote_failure_x.dart";
+export "src/features/attention_inbox/attention_inbox.dart";
 export "src/features/feedback/feedback_prompt_listener.dart";
 export "src/features/feedback/feedback_sheet.dart";
 export "src/features/founder_call/founder_call_prompt_listener.dart";

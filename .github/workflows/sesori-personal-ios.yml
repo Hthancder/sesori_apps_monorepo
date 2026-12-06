@@ -36,6 +36,13 @@ jobs:
       - name: Check staged native configuration
         run: python3 -m unittest tool/test_prepare_personal_ios.py -v
 
+      - name: Check needs-attention sheet
+        working-directory: client/module_app_ui
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter test test/features/attention_inbox/attention_inbox_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-inbox-ui-tests.log"
+
       - name: Check needs-attention inbox
         working-directory: client/module_core
         shell: bash
@@ -112,6 +119,7 @@ jobs:
         with:
           name: sesori-personal-checks-${{ github.run_id }}
           path: |
+            ${{ runner.temp }}/personal-inbox-ui-tests.log
             ${{ runner.temp }}/personal-inbox-tests.log
             ${{ runner.temp }}/personal-startup-tests.log
             ${{ runner.temp }}/personal-defined-tests.log
