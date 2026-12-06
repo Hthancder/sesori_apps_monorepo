@@ -78,6 +78,7 @@ void main() {
     }
 
     await bootstrapSesoriApp(
+      personalBuild: false,
       shouldInitializeFirebase: true,
       testMode: false,
       configureDependenciesFn: configureDependencies,
@@ -160,6 +161,7 @@ void main() {
     final singularGateAttempted = Completer<void>();
 
     await bootstrapSesoriApp(
+      personalBuild: false,
       shouldInitializeFirebase: false,
       testMode: false,
       configureDependenciesFn: () async {
@@ -206,6 +208,7 @@ void main() {
       late Widget launchedApp;
 
       await bootstrapSesoriApp(
+        personalBuild: false,
         shouldInitializeFirebase: false,
         testMode: testMode,
         configureDependenciesFn: () async => AnalyticsRuntimeBootstrap(
@@ -237,6 +240,46 @@ void main() {
       }
     });
   }
+
+  test("personal build launches without telemetry, attribution, remote push or automatic prompts", () async {
+    final events = <String>[];
+    late Widget launchedApp;
+
+    await bootstrapSesoriApp(
+      personalBuild: true,
+      shouldInitializeFirebase: true,
+      testMode: false,
+      configureDependenciesFn: () async {
+        events.add("dependencies");
+        return AnalyticsRuntimeBootstrap(
+          capability: const AnalyticsRuntimeCapability.disabled(
+            reason: AnalyticsRuntimeDisabledReason.analyticsSinkUnavailable,
+          ),
+          crawlGate: Future.value(AnalyticsStoreCrawlGate.allow),
+        );
+      },
+      prepareSingularAttributionFn: () => events.add("singular.prepare"),
+      applySingularCrawlGateFn: ({required crawlGate}) => events.add("singular.crawlGate"),
+      startAttributionFn: () => events.add("attribution"),
+      startProductAnalyticsFn: () async => events.add("productAnalytics"),
+      startFeedbackPromptFn: () => events.add("storePrompt"),
+      startFounderCallFn: () => events.add("founderPrompt"),
+      startAnalyticsRouteListenerFn: () async => events.add("analyticsRoutes"),
+      startNotificationStartupFn: () async => events.add("notifications"),
+      readAppearanceFn: () async => AppearanceMode.dark,
+      readChatInputModeFn: () async => ChatInputMode.voiceFirst,
+      runAppFn: (app) {
+        events.add("runApp");
+        launchedApp = app;
+      },
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    final app = (launchedApp as GlassAdaptiveScope).child as SesoriApp;
+    expect(app.initialAppearance, AppearanceMode.dark);
+    expect(app.initialChatInputMode, ChatInputMode.voiceFirst);
+    expect(events, ["dependencies", "runApp"]);
+  });
 
   test("notification startup initializes adapters before starting dispatchers", () async {
     final events = <String>[];

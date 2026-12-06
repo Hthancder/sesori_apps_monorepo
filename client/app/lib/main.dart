@@ -88,6 +88,7 @@ void main() async {
   }
 
   await bootstrapSesoriApp(
+    personalBuild: false,
     shouldInitializeFirebase: firebaseEnabled,
     testMode: sesoriTestMode,
     configureDependenciesFn: () async {
@@ -129,6 +130,7 @@ void main() async {
 /// founder call sheet never start, and the composer leads with typing
 /// regardless of the stored choice, so an unattended driver is never blocked.
 Future<void> bootstrapSesoriApp({
+  required bool personalBuild,
   required bool shouldInitializeFirebase,
   required bool testMode,
   required Future<AnalyticsRuntimeBootstrap> Function() configureDependenciesFn,
