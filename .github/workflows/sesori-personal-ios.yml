@@ -22,6 +22,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Select pinned Xcode
+        uses: ./.github/actions/setup-xcode
+
       - name: Set up Flutter and workspace dependencies
         uses: ./.github/actions/setup-flutter
 
@@ -30,18 +33,80 @@ jobs:
         with:
           workspace: client
 
+      - name: Check staged native configuration
+        run: python3 -m unittest tool/test_prepare_personal_ios.py -v
+
+      - name: Check formatting
+        run: bash tool/dart_format.sh --check client/app
+
+      - name: Analyze mobile shell
+        working-directory: client/app
+        run: flutter analyze
+
       - name: Check startup suppression and normal-build behavior
         working-directory: client/app
         shell: bash
         run: |
           set -euo pipefail
-          flutter test test/main_startup_notification_wiring_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-startup-tests.log"
+          flutter test test/main_startup_notification_wiring_test.dart test/core/di test/core/platform/singular_attribution_client_test.dart test/features/login/login_provider_buttons_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-startup-tests.log"
+
+      - name: Check Personal compile-time configuration
+        working-directory: client/app
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter test --dart-define=SESORI_PERSONAL_BUILD=true test/main_startup_notification_wiring_test.dart test/core/di test/core/platform/singular_attribution_client_test.dart test/features/login/login_provider_buttons_test.dart --reporter expanded 2>&1 | tee "$RUNNER_TEMP/personal-defined-tests.log"
+
+      - name: Stage Personal iOS identity and capabilities
+        run: python3 tool/prepare_personal_ios.py --app-dir client/app
+
+      - name: Prefetch device sqlite3
+        uses: ./.github/actions/prefetch-sqlite3-native
+        with:
+          workspace: client
+          platform: ios
+
+      - name: Build unsigned device app
+        working-directory: client/app
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter build ios --release --no-codesign --dart-define=SESORI_PERSONAL_BUILD=true 2>&1 | tee "$RUNNER_TEMP/personal-ios-build.log"
+
+      - name: Package and verify unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=client/app/build/ios/iphoneos/Runner.app
+          test -x "$app/Runner"
+          test ! -f "$app/GoogleService-Info.plist"
+          test ! -f "$app/embedded.mobileprovision"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = io.github.hthancder.sesori
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$app/Info.plist")" = 'Sesori Personal'
+          test "$(/usr/libexec/PlistBuddy -c 'Print FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED' "$app/Info.plist")" = true
+          mkdir -p "$RUNNER_TEMP/personal-ipa/Payload" dist
+          ditto "$app" "$RUNNER_TEMP/personal-ipa/Payload/Runner.app"
+          (cd "$RUNNER_TEMP/personal-ipa" && zip -qry "$GITHUB_WORKSPACE/dist/Sesori-Personal-unsigned.ipa" Payload)
+          unzip -tq dist/Sesori-Personal-unsigned.ipa
+          shasum -a 256 dist/Sesori-Personal-unsigned.ipa > dist/SHA256SUMS
+          printf 'Source: %s\nBuild: %s/actions/runs/%s\nUnsigned: requires user-managed signing before installation.\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > dist/BUILD.txt
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: Sesori-Personal-unsigned-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Retain focused verification evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: sesori-personal-checks-${{ github.run_id }}
-          path: ${{ runner.temp }}/personal-startup-tests.log
+          path: |
+            ${{ runner.temp }}/personal-startup-tests.log
+            ${{ runner.temp }}/personal-defined-tests.log
+            ${{ runner.temp }}/personal-ios-build.log
           if-no-files-found: warn
           retention-days: 7

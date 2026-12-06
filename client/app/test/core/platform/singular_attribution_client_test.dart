@@ -62,6 +62,27 @@ void main() {
     expect(eventNames, isEmpty);
   });
 
+  test("unprepared attribution cannot start after personal-build authentication", () async {
+    var startCount = 0;
+    final eventNames = <String>[];
+    final singular = SingularStaticAdapter.test(
+      start: (_) => startCount += 1,
+      event: eventNames.add,
+    );
+    final client = SingularAttributionClient(
+      startup: SingularAttributionStartup(singular: singular),
+      singular: singular,
+    );
+
+    for (final event in AttributionEvent.values) {
+      await client.logEvent(event: event);
+    }
+
+    expect(client.isReady, isFalse);
+    expect(startCount, 0);
+    expect(eventNames, isEmpty);
+  });
+
   test("interactive authentication starts deferred attribution before reporting", () async {
     var startCount = 0;
     final eventNames = <String>[];

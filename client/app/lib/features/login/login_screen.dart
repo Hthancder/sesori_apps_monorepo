@@ -16,6 +16,7 @@ import "package:theme_prego/module_prego.dart";
 import "../../core/di/injection.dart";
 import "../../core/external_link.dart";
 import "../../core/routing/app_router.dart";
+import "../../core/sesori_personal_build.dart";
 import "../../core/widgets/legal_document_sheet.dart";
 import "email_login_sheet.dart";
 import "login_provider_buttons.dart";
@@ -211,7 +212,7 @@ class _LoginScreenBodyState() extends State<_LoginScreenBody> {
                                 LoginProviderButtons(
                                   isLoading: isLoading,
                                   loadingOption: _pendingOption,
-                                  showApple: defaultTargetPlatform == TargetPlatform.iOS,
+                                  showApple: !sesoriPersonalBuild && defaultTargetPlatform == TargetPlatform.iOS,
                                   onGithubSelected: () => _loginWithProvider(
                                     option: LoginOption.github,
                                     provider: AuthProvider.github,

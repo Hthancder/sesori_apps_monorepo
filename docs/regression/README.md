@@ -176,6 +176,7 @@ failed, or unexecuted required coverage keeps the plan active.
 - [Navigation transitions](navigation-transitions.md)
 - [Notifications](notifications.md)
 - [Permission auto-approval](permission-auto-approval.md)
+- [Personal iOS build](personal-ios.md)
 - [Plugin runtime installation](plugin-runtime-installation.md)
 - [Plugin setup and lifecycle](plugin-setup-and-lifecycle.md)
 - [Popup alerts](popup-alerts.md)

@@ -9,6 +9,7 @@ import "package:theme_prego/module_prego.dart";
 Widget _buildApp({
   required bool isLoading,
   required LoginOption? loadingOption,
+  required bool showApple,
   VoidCallback? onGithubSelected,
   VoidCallback? onAppleSelected,
   VoidCallback? onGoogleSelected,
@@ -22,7 +23,7 @@ Widget _buildApp({
       body: LoginProviderButtons(
         isLoading: isLoading,
         loadingOption: loadingOption,
-        showApple: true,
+        showApple: showApple,
         onGithubSelected: onGithubSelected ?? () {},
         onAppleSelected: onAppleSelected ?? () {},
         onGoogleSelected: onGoogleSelected ?? () {},
@@ -36,7 +37,7 @@ void main() {
   group("LoginProviderButtons", () {
     testWidgets("spinner replaces only the tapped provider's logo", (tester) async {
       await tester.pumpWidget(
-        _buildApp(isLoading: true, loadingOption: LoginOption.google),
+        _buildApp(isLoading: true, loadingOption: LoginOption.google, showApple: true),
       );
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -49,7 +50,7 @@ void main() {
       "spinner is the adaptive Cupertino variant on iOS",
       (tester) async {
         await tester.pumpWidget(
-          _buildApp(isLoading: true, loadingOption: LoginOption.github),
+          _buildApp(isLoading: true, loadingOption: LoginOption.github, showApple: true),
         );
 
         expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
@@ -71,6 +72,7 @@ void main() {
         _buildApp(
           isLoading: true,
           loadingOption: LoginOption.github,
+          showApple: true,
           onGithubSelected: () => calls.add("github"),
           onAppleSelected: () => calls.add("apple"),
           onGoogleSelected: () => calls.add("google"),
@@ -97,7 +99,7 @@ void main() {
 
     testWidgets("buttons cannot take keyboard focus while one is loading", (tester) async {
       await tester.pumpWidget(
-        _buildApp(isLoading: true, loadingOption: LoginOption.github),
+        _buildApp(isLoading: true, loadingOption: LoginOption.github, showApple: true),
       );
 
       // Keyboard activation (e.g. Enter on a focused button) bypasses the
@@ -112,7 +114,7 @@ void main() {
 
     testWidgets("buttons are focusable when idle", (tester) async {
       await tester.pumpWidget(
-        _buildApp(isLoading: false, loadingOption: null),
+        _buildApp(isLoading: false, loadingOption: null, showApple: true),
       );
 
       final googleFocus = Focus.of(tester.element(find.text("Sign in with Google")));
@@ -124,7 +126,7 @@ void main() {
 
     testWidgets("no provider spinner during an email-form login", (tester) async {
       await tester.pumpWidget(
-        _buildApp(isLoading: true, loadingOption: null),
+        _buildApp(isLoading: true, loadingOption: null, showApple: true),
       );
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -139,6 +141,7 @@ void main() {
         _buildApp(
           isLoading: false,
           loadingOption: null,
+          showApple: true,
           onGithubSelected: () => calls.add("github"),
           onGoogleSelected: () => calls.add("google"),
         ),
@@ -149,6 +152,29 @@ void main() {
       await tester.pump();
 
       expect(calls, equals(["github", "google"]));
+    });
+
+    testWidgets("without Apple, GitHub, Google and email remain usable", (tester) async {
+      final calls = <String>[];
+      await tester.pumpWidget(
+        _buildApp(
+          isLoading: false,
+          loadingOption: null,
+          showApple: false,
+          onGithubSelected: () => calls.add("github"),
+          onGoogleSelected: () => calls.add("google"),
+          onShowEmailForm: () => calls.add("email"),
+        ),
+      );
+
+      expect(find.text("Sign in with Apple"), findsNothing);
+      expect(find.byIcon(VESPRSolid.apple), findsNothing);
+      await tester.tap(find.text("Sign in with GitHub"));
+      await tester.tap(find.text("Sign in with Google"));
+      await tester.tap(find.text("Sign in with email"));
+      await tester.pump();
+
+      expect(calls, ["github", "google", "email"]);
     });
   });
 }

@@ -10,6 +10,7 @@ import "../../core/di/injection.dart";
 import "../../core/external_link.dart";
 import "../../core/platform/package_info_client.dart";
 import "../../core/routing/app_router.dart";
+import "../../core/sesori_personal_build.dart";
 import "../../core/widgets/feedback_voice_input_scope.dart";
 import "../../core/widgets/legal_document_sheet.dart";
 
@@ -57,7 +58,7 @@ class const _MobileSettingsView() extends StatelessWidget {
       connectionBanner: ConnectionBanner.maybeFor(context),
       onClose: () => context.pop(),
       onOpenProfile: () => context.pushRoute(const AppRoute.settingsProfile()),
-      onOpenNotifications: () => context.pushRoute(const AppRoute.settingsNotifications()),
+      onOpenNotifications: sesoriPersonalBuild ? null : () => context.pushRoute(const AppRoute.settingsNotifications()),
       onOpenHarnesses: () => context.pushRoute(
         const AppRoute.settingsHarnesses(presentation: HarnessSettingsPresentation.pushed),
       ),

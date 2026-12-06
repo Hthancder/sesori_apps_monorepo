@@ -22,6 +22,7 @@ import "core/platform/firebase/firebase_messaging_static_adapter.dart";
 import "core/platform/firebase_analytics_startup.dart";
 import "core/platform/singular_attribution_startup.dart";
 import "core/routing/app_router.dart";
+import "core/sesori_personal_build.dart";
 import "core/sesori_test_mode.dart";
 import "core/widgets/feedback_voice_input_scope.dart";
 import "firebase_options.dart";
@@ -88,7 +89,7 @@ void main() async {
   }
 
   await bootstrapSesoriApp(
-    personalBuild: false,
+    personalBuild: sesoriPersonalBuild,
     shouldInitializeFirebase: firebaseEnabled,
     testMode: sesoriTestMode,
     configureDependenciesFn: () async {
@@ -147,19 +148,21 @@ Future<void> bootstrapSesoriApp({
   required void Function(Widget app) runAppFn,
 }) async {
   final analyticsBootstrap = await configureDependenciesFn();
-  prepareSingularAttributionFn();
-  await startProductAnalyticsFn();
-  if (!testMode) {
-    startFeedbackPromptFn();
-    startFounderCallFn();
-  }
-  await startAnalyticsRouteListenerFn();
-  if (shouldInitializeFirebase) {
-    unawaited(
-      startNotificationStartupFn().catchError((Object error, StackTrace stackTrace) {
-        loge("Error bootstrapping notification startup", error, stackTrace);
-      }),
-    );
+  if (!personalBuild) {
+    prepareSingularAttributionFn();
+    await startProductAnalyticsFn();
+    if (!testMode) {
+      startFeedbackPromptFn();
+      startFounderCallFn();
+    }
+    await startAnalyticsRouteListenerFn();
+    if (shouldInitializeFirebase) {
+      unawaited(
+        startNotificationStartupFn().catchError((Object error, StackTrace stackTrace) {
+          loge("Error bootstrapping notification startup", error, stackTrace);
+        }),
+      );
+    }
   }
 
   // Awaited: the persisted theme has to be in place before the first frame,
@@ -199,13 +202,15 @@ Future<void> bootstrapSesoriApp({
     ),
   );
 
-  unawaited(
-    _completeAnalyticsStartup(
-      crawlGate: analyticsBootstrap.crawlGate,
-      applySingularCrawlGateFn: applySingularCrawlGateFn,
-      startAttributionFn: startAttributionFn,
-    ),
-  );
+  if (!personalBuild) {
+    unawaited(
+      _completeAnalyticsStartup(
+        crawlGate: analyticsBootstrap.crawlGate,
+        applySingularCrawlGateFn: applySingularCrawlGateFn,
+        startAttributionFn: startAttributionFn,
+      ),
+    );
+  }
 }
 
 Future<void> _completeAnalyticsStartup({
@@ -312,8 +317,9 @@ Future<void> _runNotificationStartupStep(Future<void> Function() step) async {
   }
 }
 
-/// Android profile builds run without the Firebase SDK.
-bool get _supportsFirebase => !(kProfileMode && defaultTargetPlatform == TargetPlatform.android);
+/// Personal builds and Android profile builds run without the Firebase SDK.
+bool get _supportsFirebase =>
+    !sesoriPersonalBuild && !(kProfileMode && defaultTargetPlatform == TargetPlatform.android);
 
 class const SesoriApp({
   /// The persisted appearance, read before the first frame.
