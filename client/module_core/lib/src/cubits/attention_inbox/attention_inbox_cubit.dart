@@ -17,18 +17,21 @@ import "attention_inbox_state.dart";
 
 /// Verifies the current computer's waiting sessions independently of Home's page.
 /// Requests stay owned by the existing session screen; this inbox only opens it.
-class AttentionInboxCubit extends Cubit<AttentionInboxState> {
-  AttentionInboxCubit({
-    required SessionRepository sessionRepository,
-    required ProjectInventoryService projectInventory,
-    required SseEventTracker sseEventTracker,
-    required ConnectionService connectionService,
-  }) : _sessionRepository = sessionRepository,
-       _projectInventory = projectInventory,
-       _sseEventTracker = sseEventTracker,
-       _connectionService = connectionService,
-       _targetBridgeId = connectionService.currentStatus.targetBridgeId,
-       super(const AttentionInboxLoading(items: [])) {
+class AttentionInboxCubit({
+  required SessionRepository sessionRepository,
+  required ProjectInventoryService projectInventory,
+  required SseEventTracker sseEventTracker,
+  required ConnectionService connectionService,
+}) extends Cubit<AttentionInboxState> {
+  final SessionRepository _sessionRepository = sessionRepository;
+  final ProjectInventoryService _projectInventory = projectInventory;
+  final SseEventTracker _sseEventTracker = sseEventTracker;
+  final ConnectionService _connectionService = connectionService;
+  final CompositeSubscription _subscriptions = CompositeSubscription();
+  int _generation = 0;
+  String? _targetBridgeId = connectionService.currentStatus.targetBridgeId;
+
+  this : super(const AttentionInboxLoading(items: [])) {
     _subscriptions.add(_connectionService.status.skip(1).listen(_onStatus));
     _subscriptions.add(
       MergeStream<void>([
@@ -52,14 +55,6 @@ class AttentionInboxCubit extends Cubit<AttentionInboxState> {
     );
     unawaited(refresh());
   }
-
-  final SessionRepository _sessionRepository;
-  final ProjectInventoryService _projectInventory;
-  final SseEventTracker _sseEventTracker;
-  final ConnectionService _connectionService;
-  final CompositeSubscription _subscriptions = CompositeSubscription();
-  int _generation = 0;
-  String? _targetBridgeId;
 
   void _onStatus(ConnectionStatus status) {
     if (isClosed) return;
@@ -132,6 +127,8 @@ class AttentionInboxCubit extends Cubit<AttentionInboxState> {
             permissions: permissions.data,
           ),
         );
+        // ApiError is an expected transport failure despite extending Error.
+        // ignore: avoid_catching_errors
       } on ApiError catch (error) {
         if (!_isCurrent(load: load, bridgeId: bridgeId)) return;
         unavailable++;
@@ -179,6 +176,6 @@ class AttentionInboxCubit extends Cubit<AttentionInboxState> {
   Future<void> close() async {
     _generation++;
     await _subscriptions.cancel();
-    return super.close();
+    await super.close();
   }
 }

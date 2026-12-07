@@ -3,18 +3,16 @@ import "dart:async";
 import "package:mocktail/mocktail.dart";
 import "package:rxdart/rxdart.dart";
 import "package:sesori_dart_core/sesori_dart_core.dart";
-import "package:sesori_dart_core/src/cubits/attention_inbox/attention_inbox_cubit.dart";
-import "package:sesori_dart_core/src/cubits/attention_inbox/attention_inbox_state.dart";
 import "package:sesori_shared/sesori_shared.dart";
 import "package:test/test.dart";
 
 import "../../helpers/test_helpers.dart";
 
-class _MockProjectInventory extends Mock implements ProjectInventoryService {}
+class _MockProjectInventory() extends Mock implements ProjectInventoryService;
 
-class _MockSseEventTracker extends Mock implements SseEventTracker {}
+class _MockSseEventTracker() extends Mock implements SseEventTracker;
 
-class _MockConnectionService extends Mock implements ConnectionService {}
+class _MockConnectionService() extends Mock implements ConnectionService;
 
 const _project = ProjectSummary(id: "project", name: "Fixture project", path: "/fixture", time: null);
 const _waiting = SessionActivityInfo(
