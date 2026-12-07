@@ -52,8 +52,6 @@ void main() {
   });
 
   Future<void> pump({required WidgetTester tester, required AttentionInboxState state}) async {
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     whenListen(cubit, states.stream, initialState: state);
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
