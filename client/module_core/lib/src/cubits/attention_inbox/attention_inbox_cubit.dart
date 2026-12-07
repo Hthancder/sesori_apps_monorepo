@@ -113,7 +113,7 @@ class AttentionInboxCubit extends Cubit<AttentionInboxState> {
       try {
         final session = await _read(response: _sessionRepository.getSession(sessionId: sessionId));
         if (!_isCurrent(load: load, bridgeId: bridgeId)) return;
-        if (session.time.archived != null) continue;
+        if (session.time?.archived != null) continue;
         final project = projects[session.projectID];
         if (project == null) {
           unavailable++;

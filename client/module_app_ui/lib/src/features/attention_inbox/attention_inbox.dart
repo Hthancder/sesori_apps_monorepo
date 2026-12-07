@@ -34,7 +34,7 @@ class const AttentionInboxButton({super.key, required final VoidCallback onPress
         clipBehavior: Clip.none,
         children: [
           PregoButtonsIconGlass(
-            icon: TablerRegular.message_question,
+            icon: TablerRegular.help,
             size: PregoButtonsIconGlassSize.lg,
             semanticLabel: label,
             onPressed: onPressed,
@@ -124,7 +124,7 @@ class const _AttentionInboxBody({required final OpenAttentionSession onOpenSessi
               for (final item in items)
                 PregoGroupedRow(
                   key: ValueKey("attention-session-${item.session.id}"),
-                  icon: TablerRegular.message_question,
+                  icon: TablerRegular.help,
                   title: Text(
                     item.session.title ?? loc.sessionListUntitled,
                     maxLines: 2,
