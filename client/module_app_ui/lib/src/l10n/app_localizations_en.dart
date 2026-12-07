@@ -3958,6 +3958,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pullRequestWatchStageMerged => 'Merged';
 
   @override
+  String get attentionInboxTitle => 'Needs you';
+
+  @override
+  String attentionInboxButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Needs you, $count sessions',
+      one: 'Needs you, 1 session',
+      zero: 'Needs you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get attentionInboxButtonChecking => 'Needs you, checking';
+
+  @override
+  String get attentionInboxButtonOffline => 'Needs you, offline';
+
+  @override
+  String get attentionInboxButtonFailed => 'Needs you, check failed';
+
+  @override
+  String get attentionInboxChecking => 'Checking questions and permissions…';
+
+  @override
+  String get attentionInboxOffline => 'Reconnect to check requests on this computer.';
+
+  @override
+  String get attentionInboxFailed => 'Requests could not be checked. Try again.';
+
+  @override
+  String get attentionInboxEmpty => 'No questions or permissions waiting.';
+
+  @override
+  String get attentionInboxOpenHint => 'Open a session to answer its questions or permissions.';
+
+  @override
+  String attentionInboxUnavailable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions could not be checked.',
+      one: '1 session could not be checked.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get attentionInboxRetry => 'Retry';
+
+  @override
+  String get attentionInboxQuestionAndPermission => 'Question and permission';
+
+  @override
+  String get attentionInboxQuestion => 'Question';
+
+  @override
+  String get attentionInboxPermission => 'Permission';
+
+  @override
   String get pullRequestWatchesTitle => 'Pull requests';
 
   @override

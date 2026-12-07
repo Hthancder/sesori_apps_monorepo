@@ -72,7 +72,9 @@ void main() {
     inventory = _MockProjectInventory();
     tracker = _MockSseEventTracker();
     connection = _MockConnectionService();
-    activity = BehaviorSubject.seeded({"project": {"outside-page": _waiting}});
+    activity = BehaviorSubject.seeded({
+      "project": {"outside-page": _waiting},
+    });
     projects = BehaviorSubject.seeded(
       const ProjectListState.loaded(projects: [_project], folderProjects: [_project], scratchProject: null),
     );
@@ -257,7 +259,9 @@ void main() {
   });
 
   test("a partially unavailable inbox does not claim everything was checked", () async {
-    activity.add({"project": {"outside-page": _waiting, "unavailable": _waiting}});
+    activity.add({
+      "project": {"outside-page": _waiting, "unavailable": _waiting},
+    });
     when(() => sessions.getSession(sessionId: "unavailable")).thenAnswer(
       (_) async => ApiResponse.error(ApiError.generic()),
     );

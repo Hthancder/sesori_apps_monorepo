@@ -6745,6 +6745,96 @@ abstract class AppLocalizations {
   /// **'Merged'**
   String get pullRequestWatchStageMerged;
 
+  /// No description provided for @attentionInboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get attentionInboxTitle;
+
+  /// No description provided for @attentionInboxButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Needs you} =1{Needs you, 1 session} other{Needs you, {count} sessions}}'**
+  String attentionInboxButton(int count);
+
+  /// No description provided for @attentionInboxButtonChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you, checking'**
+  String get attentionInboxButtonChecking;
+
+  /// No description provided for @attentionInboxButtonOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you, offline'**
+  String get attentionInboxButtonOffline;
+
+  /// No description provided for @attentionInboxButtonFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you, check failed'**
+  String get attentionInboxButtonFailed;
+
+  /// No description provided for @attentionInboxChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking questions and permissions…'**
+  String get attentionInboxChecking;
+
+  /// No description provided for @attentionInboxOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect to check requests on this computer.'**
+  String get attentionInboxOffline;
+
+  /// No description provided for @attentionInboxFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests could not be checked. Try again.'**
+  String get attentionInboxFailed;
+
+  /// No description provided for @attentionInboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions or permissions waiting.'**
+  String get attentionInboxEmpty;
+
+  /// No description provided for @attentionInboxOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a session to answer its questions or permissions.'**
+  String get attentionInboxOpenHint;
+
+  /// No description provided for @attentionInboxUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session could not be checked.} other{{count} sessions could not be checked.}}'**
+  String attentionInboxUnavailable(int count);
+
+  /// No description provided for @attentionInboxRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get attentionInboxRetry;
+
+  /// No description provided for @attentionInboxQuestionAndPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Question and permission'**
+  String get attentionInboxQuestionAndPermission;
+
+  /// No description provided for @attentionInboxQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get attentionInboxQuestion;
+
+  /// No description provided for @attentionInboxPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission'**
+  String get attentionInboxPermission;
+
   /// Title of the list of pull requests that agents on this computer watch, and of its home button and desktop sidebar row.
   ///
   /// In en, this message translates to:

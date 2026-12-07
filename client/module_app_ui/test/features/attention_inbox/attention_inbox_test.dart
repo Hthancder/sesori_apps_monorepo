@@ -87,7 +87,10 @@ void main() {
   }
 
   testWidgets("the fixed opener does not move Home when the pending count changes", (tester) async {
-    await pump(tester: tester, state: AttentionInboxLoaded(items: [], unavailableSessionCount: 0));
+    await pump(
+      tester: tester,
+      state: AttentionInboxLoaded(items: [], unavailableSessionCount: 0),
+    );
     final listTop = tester.getTopLeft(find.byKey(const Key("fixture-home-list")));
     final buttonRect = tester.getRect(find.byKey(const Key("home-attention-inbox")));
     states.add(AttentionInboxLoaded(items: [_item()], unavailableSessionCount: 0));
@@ -100,7 +103,10 @@ void main() {
   });
 
   testWidgets("a sheet names session, project and blockers and only navigates to the current session", (tester) async {
-    await pump(tester: tester, state: AttentionInboxLoaded(items: [_item()], unavailableSessionCount: 0));
+    await pump(
+      tester: tester,
+      state: AttentionInboxLoaded(items: [_item()], unavailableSessionCount: 0),
+    );
     await tester.tap(find.byKey(const Key("home-attention-inbox")));
     await tester.pumpAndSettle();
 
@@ -118,7 +124,10 @@ void main() {
   });
 
   testWidgets("revalidating rows remain visible but cannot navigate", (tester) async {
-    await pump(tester: tester, state: AttentionInboxLoading(items: [_item()]));
+    await pump(
+      tester: tester,
+      state: AttentionInboxLoading(items: [_item()]),
+    );
     await tester.tap(find.byKey(const Key("home-attention-inbox")));
     await tester.pumpAndSettle();
     expect(find.text("Review fixture"), findsOneWidget);
@@ -128,7 +137,10 @@ void main() {
   });
 
   testWidgets("offline replaces actionable content and cannot look like all-clear", (tester) async {
-    await pump(tester: tester, state: AttentionInboxLoaded(items: [_item()], unavailableSessionCount: 0));
+    await pump(
+      tester: tester,
+      state: AttentionInboxLoaded(items: [_item()], unavailableSessionCount: 0),
+    );
     await tester.tap(find.byKey(const Key("home-attention-inbox")));
     await tester.pumpAndSettle();
     states.add(const AttentionInboxOffline());
@@ -141,7 +153,10 @@ void main() {
   });
 
   testWidgets("partial failure is explicit and retry uses the inbox refresh boundary", (tester) async {
-    await pump(tester: tester, state: AttentionInboxLoaded(items: [_item()], unavailableSessionCount: 2));
+    await pump(
+      tester: tester,
+      state: AttentionInboxLoaded(items: [_item()], unavailableSessionCount: 2),
+    );
     await tester.tap(find.byKey(const Key("home-attention-inbox")));
     await tester.pumpAndSettle();
 

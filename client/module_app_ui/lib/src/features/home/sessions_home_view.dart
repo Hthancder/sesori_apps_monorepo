@@ -221,8 +221,7 @@ class const SessionsHomeView({
       ),
       banner: _bannerFor(context: context, state: projects, page: page),
       actions: [
-        if (page.onOpenAttentionInbox case final open?)
-          AttentionInboxButton(onPressed: () => open(context: context)),
+        if (page.onOpenAttentionInbox case final open?) AttentionInboxButton(onPressed: () => open(context: context)),
         // In the wide sidebar footer's order: pull requests, computer, Settings.
         PullRequestWatchesButton(
           size: PregoButtonsIconGlassSize.lg,
